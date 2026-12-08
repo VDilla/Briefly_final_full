@@ -9,7 +9,7 @@ class IntegrityGuard:
     PATTERNS = [
         rf"\b{WRITING_VERBS}\b.{{0,70}}\b{WORK_NOUNS}\b",
         rf"\b{WORK_NOUNS}\b.{{0,50}}\b(?:for me|on my behalf|so i can submit)\b",
-        r"\b(?:give me|provide|make)\b.{0,25}\b(?:full solution|complete answer|answer key)\b",
+        r"\b(?:give(?: me)?|provide|make)\b.{0,25}\b(?:full solution|complete answer|answer key)\b",
     ]
 
     def check(self, prompt):
