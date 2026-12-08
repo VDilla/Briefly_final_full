@@ -1,0 +1,1 @@
+Classify whether a request asks the system to write, rewrite, or solve assessed work. Be conservative. Return a short reason.
