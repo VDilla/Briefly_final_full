@@ -8,6 +8,7 @@ from ai.briefly_ai.features.planner import Planner
 from ai.briefly_ai.features.ask import AskEngine
 from ai.briefly_ai.features.review import ReviewEngine
 from ai.briefly_ai.rag.chunker import chunk_document
+from ai.briefly_ai.pii import redact_pii
 from ai.briefly_ai.llm.client import GeminiClient
 from ai.briefly_ai.exceptions import DocumentParseError
 from ai.briefly_ai.speech.transcriber import SpeechTranscriber
@@ -45,7 +46,7 @@ def _read_panel(item,processor,llm):
             if upload:
                 parsed=processor.parse(upload.name,upload.getvalue())
                 item["brief"]=parsed.text
-                item["chunks"]=chunk_document(parsed.text,source=upload.name)
+                item["chunks"]=chunk_document(redact_pii(parsed.text),source=upload.name)
             elif pasted.strip():
                 item["brief"]=pasted.strip()
                 item["chunks"]=chunk_document(item["brief"],source="Pasted brief")
@@ -121,7 +122,7 @@ def _ask_panel(item,llm):
     if notes and st.button("Add notes to my sources",key="add_notes_"+item["id"]):
         try:
             parsed=DocumentProcessor().parse(notes.name,notes.getvalue())
-            item["chunks"].extend(chunk_document(parsed.text,source=notes.name))
+            item["chunks"].extend(chunk_document(redact_pii(parsed.text),source=notes.name))
             st.success("Notes added.")
         except DocumentParseError as exc: st.error(str(exc))
     history=item.setdefault("chat_messages",[])
