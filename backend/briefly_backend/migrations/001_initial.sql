@@ -1,0 +1,14 @@
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE TABLE IF NOT EXISTS users (id UUID PRIMARY KEY, email TEXT UNIQUE NOT NULL, password_hash TEXT, require_password BOOLEAN NOT NULL DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS sessions (id UUID PRIMARY KEY, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, token_hash TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS assignments (id UUID PRIMARY KEY, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, title TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS documents (id UUID PRIMARY KEY, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, assignment_id UUID NOT NULL REFERENCES assignments(id) ON DELETE CASCADE, filename TEXT NOT NULL, content_zlib BYTEA, content_sha256 TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(user_id,assignment_id,content_sha256));
+CREATE TABLE IF NOT EXISTS document_chunks (id TEXT PRIMARY KEY, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, assignment_id UUID NOT NULL REFERENCES assignments(id) ON DELETE CASCADE, content TEXT NOT NULL, source_name TEXT, page INTEGER, embedding vector(768), tsv tsvector GENERATED ALWAYS AS (to_tsvector('english',content)) STORED);
+CREATE INDEX IF NOT EXISTS document_chunks_tsv_idx ON document_chunks USING GIN(tsv);
+CREATE INDEX IF NOT EXISTS document_chunks_vector_idx ON document_chunks USING hnsw (embedding vector_cosine_ops);
+CREATE TABLE IF NOT EXISTS ai_cache (cache_key TEXT PRIMARY KEY, value JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS chat_messages (id UUID PRIMARY KEY, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, assignment_id UUID NOT NULL REFERENCES assignments(id) ON DELETE CASCADE, role TEXT NOT NULL, content TEXT NOT NULL, audio_compressed BYTEA, tsv tsvector GENERATED ALWAYS AS (to_tsvector('english',content)) STORED, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS chat_messages_tsv_idx ON chat_messages USING GIN(tsv);
+CREATE TABLE IF NOT EXISTS notifications (id UUID PRIMARY KEY, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, dedupe_key TEXT NOT NULL, message TEXT NOT NULL, read_at TIMESTAMPTZ, UNIQUE(user_id,dedupe_key));
+CREATE TABLE IF NOT EXISTS ai_events (id BIGSERIAL PRIMARY KEY, user_id UUID, event_name TEXT NOT NULL, input_tokens INTEGER DEFAULT 0, output_tokens INTEGER DEFAULT 0, latency_ms INTEGER, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS announcements (id UUID PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
