@@ -17,7 +17,7 @@ from frontend.pdfgen import make_pdf
 
 def _get_llm():
     try:
-        from backend.briefly_backend.config import get_settings
+        from briefly_backend.config import get_settings
         settings=get_settings()
         if settings["GEMINI_API_KEY"]:
             return GeminiClient(settings["GEMINI_API_KEY"],settings["GEMINI_MODEL"])
