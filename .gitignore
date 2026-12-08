@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Frontend/build
+node_modules/
+.next/
+dist/
+.vercel/
+
+# Private data
+data/private/
+data/raw/
+data/uploads/
+data/indexes/
+*.sqlite
+*.sqlite3
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
