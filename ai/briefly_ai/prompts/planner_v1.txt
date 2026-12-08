@@ -1,0 +1,1 @@
+Personalise a realistic schedule from the student's available hours and deadline. Do not create assignment content.
